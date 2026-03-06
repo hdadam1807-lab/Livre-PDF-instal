@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livre PDF Pro Max - المتجر الذكي</title>
+    
+    <meta name="description" content="Livre PDF Pro منصة ذكية لبيع وتحميل المنتجات الرقمية وكتب PDF.">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-black: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --primary-green: #2ecc71;
+            --accent-orange: #e67e22;
+            --text-white: #ffffff;
+            --text-gray: #a0a0a0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            overflow-x: hidden;
+            padding-bottom: 70px;
+        }
+
+        /* --- Login System --- */
+        .login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-black); z-index: 1000;
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg); padding: 30px; border-radius: 15px;
+            text-align: center; width: 100%; max-width: 400px;
+            border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .hidden { display: none !important; }
+
+        input, textarea {
+            width: 100%; padding: 12px; margin: 10px 0;
+            background: #252525; border: 1px solid #444; color: white;
+            border-radius: 8px; text-align: center; resize: none;
+        }
+
+        /* تخصيص زر رفع الملف */
+        input[type="file"] {
+            background: #111; color: var(--primary-green); padding: 10px; border: 1px dashed var(--primary-green); cursor: pointer;
+        }
+
+        /* شريط البحث الذكي */
+        .search-bar {
+            width: 100%; padding: 15px; border-radius: 30px;
+            background: #1e1e1e; border: 1px solid var(--accent-orange);
+            color: white; font-size: 16px; margin-bottom: 20px;
+            text-align: right; padding-right: 20px; outline: none;
+        }
+        .search-bar:focus { box-shadow: 0 0 10px rgba(230, 126, 34, 0.3); }
+
+        button { cursor: pointer; transition: 0.3s; border: none; border-radius: 8px; font-weight: bold; }
+        .btn-main { background: var(--primary-green); color: #000; padding: 12px 25px; width: 100%; }
+        .btn-main:hover { background: #27ae60; }
+        .btn-danger { background: #e74c3c; color: white; padding: 8px; width: 100%; margin-top: 10px; font-size: 12px; }
+
+        /* --- Store UI --- */
+        header { padding: 20px; text-align: center; border-bottom: 1px solid #222; }
+        .logo { font-size: 24px; font-weight: bold; color: var(--accent-orange); }
+        .logo span { color: var(--primary-green); }
+
+        .container { padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+
+        .book-card {
+            background: var(--card-bg); border-radius: 12px; padding: 15px;
+            position: relative; border: 1px solid #333; display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .book-title { font-size: 16px; margin-bottom: 5px; color: #fff; }
+        .book-price { color: var(--primary-green); font-weight: bold; margin-bottom: 10px; }
+
+        .info-btn {
+            position: absolute; top: 10px; left: 10px; background: #444; color: #fff;
+            width: 20px; height: 20px; border-radius: 50%; font-size: 12px;
+            display: flex; justify-content: center; align-items: center; z-index: 2; cursor: pointer;
+        }
+
+        .buy-btn { background: var(--accent-orange); color: white; padding: 8px; width: 100%; font-size: 14px; }
+
+        /* --- Bottom Navigation --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: #151515;
+            display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #333; z-index: 900;
+        }
+        .nav-item { color: var(--text-gray); text-decoration: none; font-size: 12px; text-align: center; background: none; }
+        .nav-item.active { color: var(--primary-green); }
+
+        /* --- Modal --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 1100;
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginOverlay" class="login-overlay">
+        <div id="stage1" class="login-card">
+            <h2 style="color: var(--primary-green)">Livre PDF Pro Max</h2>
+            <p style="margin: 15px 0; color: var(--text-gray)">يرجى التأكد من تحميل إضافة MetaMask للمتابعة.</p>
+            <button class="btn-main" onclick="nextStage(2)">أنا جاهز</button>
+        </div>
+        <div id="stage2" class="login-card hidden">
+            <h3>إعداد المحفظة</h3>
+            <input type="text" id="walletInput" placeholder="أدخل عنوان محفظتك الرقمية" dir="ltr">
+            <button class="btn-main" onclick="saveWallet()">حفظ واستمرار</button>
+        </div>
+        <div id="stage3" class="login-card hidden">
+            <h3>التحقق من الهوية</h3>
+            <input type="password" id="adminCodeInput" placeholder="أدخل الرمز السري (ADAM2000)">
+            <button class="btn-main" onclick="checkAdmin()">دخول</button>
+            <p style="margin-top: 10px; font-size: 12px; color: #666; cursor: pointer;" onclick="finishLogin(false)">دخول كزائر</p>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">Livre PDF <span>Pro Max</span></div>
+    </header>
+
+    <div class="container">
+        <div id="view-home">
+            <input type="text" id="searchInput" class="search-bar" placeholder="🔍 ابحث هنا (مثال: نصائح مالي، برمجة...)" onkeyup="smartSearch()">
+            
+            <div id="bookGrid" class="grid">
+                </div>
+            <div id="emptyStoreMsg" style="text-align: center; color: #666; margin-top: 50px;" class="hidden">
+                <p>المتجر فارغ حالياً. كن أول من يضيف كتاباً!</p>
+            </div>
+        </div>
+
+        <div id="view-my-projects" class="hidden">
+            <h2 style="margin-bottom: 20px;">مشاريعي الخاصة 📁</h2>
+            <div id="myProjectGrid" class="grid"></div>
+        </div>
+    </div>
+
+    <div id="addModal" class="modal hidden">
+        <div class="login-card">
+            <h3 style="margin-bottom: 15px;">إضافة كتاب جديد ➕</h3>
+            <input type="text" id="p-title" placeholder="عنوان الكتاب (مثال: أسرار الثروة)">
+            <textarea id="p-desc" rows="3" placeholder="وصف الكتاب (اكتب كلمات مفتاحية لتسهيل البحث)"></textarea>
+            <input type="number" id="p-price" placeholder="السعر بالدولار ($)">
+            
+            <label style="display: block; text-align: right; font-size: 12px; color: var(--text-gray); margin-top: 10px;">ارفع ملف PDF (الحد الأقصى 2 ميجابايت):</label>
+            <input type="file" id="p-file" accept="application/pdf">
+
+            <button class="btn-main" onclick="addNewProject()" style="margin-top: 15px; margin-bottom: 10px;">رفع ونشر الآن</button>
+            <button onclick="toggleModal('addModal', false)" style="background:none; color: #888;">إلغاء</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('home')">🏠<br>الرئيسية</button>
+        <button class="nav-item" onclick="openAddModal()">➕<br>إضافة مشروع</button>
+        <button class="nav-item" onclick="switchTab('my-projects')">📁<br>مشاريعي</button>
+    </nav>
+
+    <script>
+        // --- State Management ---
+        let currentUser = {
+            wallet: localStorage.getItem('userWallet') || '',
+            isAdmin: localStorage.getItem('isAdmin') === 'true'
+        };
+
+        // المصفوفة فارغة تماماً في البداية!
+        let allProjects = JSON.parse(localStorage.getItem('livre_projects_v2')) || [];
+
+        // --- Login Logic ---
+        function nextStage(stage) {
+            document.querySelectorAll('.login-card').forEach(el => el.classList.add('hidden'));
+            document.getElementById('stage' + stage).classList.remove('hidden');
+        }
+
+        function saveWallet() {
+            const val = document.getElementById('walletInput').value;
+            if(val.length < 5) return alert('يرجى إدخال محفظة صحيحة');
+            currentUser.wallet = val; localStorage.setItem('userWallet', val);
+            nextStage(3);
+        }
+
+        function checkAdmin() {
+            if(document.getElementById('adminCodeInput').value === "ADAM2000") {
+                currentUser.isAdmin = true; localStorage.setItem('isAdmin', 'true');
+                alert('تم تفعيل وضع صاحب الموقع (Admin)');
+            }
+            finishLogin();
+        }
+
+        function finishLogin() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            renderBooks(allProjects);
+        }
+
+        if(currentUser.wallet) finishLogin();
+
+        // --- Navigation ---
+        function switchTab(tab) {
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-my-projects').classList.add('hidden');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            if(tab === 'home') {
+                document.getElementById('view-home').classList.remove('hidden');
+                document.querySelector('.nav-item:nth-child(1)').classList.add('active');
+                renderBooks(allProjects); // عرض كل الكتب
+            } else if (tab === 'my-projects') {
+                document.getElementById('view-my-projects').classList.remove('hidden');
+                document.querySelector('.nav-item:nth-child(3)').classList.add('active');
+                renderMyProjects();
+            }
+        }
+
+        function toggleModal(id, show) { document.getElementById(id).classList.toggle('hidden', !show); }
+
+        function openAddModal() {
+            if(currentUser.isAdmin) document.getElementById('p-price').value = 0;
+            document.getElementById('p-file').value = ""; // تصفير الملف
+            toggleModal('addModal', true);
+        }
+
+        // --- File Upload & Conversion to Base64 ---
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function addNewProject() {
+            const title = document.getElementById('p-title').value;
+            const desc = document.getElementById('p-desc').value;
+            const price = document.getElementById('p-price').value;
+            const fileInput = document.getElementById('p-file');
+
+            if(!title || !desc || !price || fileInput.files.length === 0) {
+                return alert('يرجى ملء جميع البيانات واختيار ملف PDF');
+            }
+
+            const file = fileInput.files[0];
+            // حماية من الملفات الكبيرة (المتصفح لا يتحمل أكثر من 5 ميجا تقريباً في التخزين المحلي)
+            if(file.size > 2 * 1024 * 1024) {
+                return alert('حجم الملف كبير جداً! يرجى اختيار ملف أقل من 2 ميجابايت للتجربة.');
+            }
+
+            try {
+                // تحويل الملف الفعلي إلى نص يمكن حفظه
+                const fileBase64 = await getBase64(file);
+
+                const newProject = {
+                    id: Date.now(),
+                    title: title,
+                    desc: desc,
+                    price: price,
+                    wallet: currentUser.wallet,
+                    fileName: file.name,
+                    pdfData: fileBase64 // هنا نحفظ الكود السري للملف
+                };
+
+                allProjects.push(newProject);
+                localStorage.setItem('livre_projects_v2', JSON.stringify(allProjects));
+                
+                toggleModal('addModal', false);
+                alert('تم رفع الملف ونشر الكتاب بنجاح! 🚀');
+                renderBooks(allProjects);
+            } catch (error) {
+                alert('حدث خطأ أثناء معالجة الملف.');
+            }
+        }
+
+        // --- Smart AI Search Algorithm ---
+        function smartSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            // إذا كان شريط البحث فارغاً، اعرض كل الكتب
+            if(!query) return renderBooks(allProjects);
+
+            // تقسيم جملة البحث إلى كلمات
+            const searchWords = query.split(' ');
+            
+            // تقييم كل كتاب بناءً على الكلمات المفتاحية
+            const results = allProjects.map(book => {
+                let score = 0;
+                // ندمج العنوان والوصف معاً للبحث داخلهما
+                const textToSearch = (book.title + " " + book.desc).toLowerCase();
+                
+                searchWords.forEach(word => {
+                    if(word.length > 2 && textToSearch.includes(word)) score += 1;
+                });
+                
+                return { ...book, score };
+            })
+            .filter(b => b.score > 0) // نعرض فقط الكتب التي حصلت على نقاط تقييم
+            .sort((a, b) => b.score - a.score); // نرتبها من الأكثر تطابقاً للأقل
+
+            renderBooks(results);
+        }
+
+        // --- Render Functions ---
+        function renderBooks(booksArray) {
+            const grid = document.getElementById('bookGrid');
+            const emptyMsg = document.getElementById('emptyStoreMsg');
+
+            if(booksArray.length === 0) {
+                grid.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            grid.innerHTML = booksArray.map(p => `
+                <div class="book-card">
+                    <div class="info-btn" onclick="alert('وصف الكتاب:\\n${p.desc}')">i</div>
+                    <div class="book-title">${p.title}</div>
+                    <div class="book-price">$${p.price}</div>
+                    <div style="font-size:11px; color:#888; margin-bottom:10px;">📄 ${p.fileName}</div>
+                    <button class="buy-btn" onclick="buyAndDownload(${p.id})">شراء وتحميل</button>
+                </div>
+            `).join('');
+        }
+
+        function renderMyProjects() {
+            const grid = document.getElementById('myProjectGrid');
+            const myData = allProjects.filter(p => p.wallet === currentUser.wallet);
+            
+            if(myData.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#666;">لم تقم بإضافة أي مشاريع بعد.</p>';
+                return;
+            }
+
+            grid.innerHTML = myData.map(p => `
+                <div class="book-card" style="border-color: var(--primary-green)">
+                    <div class="book-title">${p.title}</div>
+                    <div class="book-price">$${p.price}</div>
+                    <button class="btn-danger" onclick="deleteProject(${p.id})">حذف الكتاب 🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        // --- Buy, Download & Delete Logic ---
+        function buyAndDownload(bookId) {
+            const book = allProjects.find(b => b.id === bookId);
+            if(!book) return;
+            
+            alert('تمت عملية الدفع بنجاح! جاري تحميل ملف: ' + book.title);
+            
+            // إنشاء رابط تحميل مخفي وتفعيله برمجياً
+            const link = document.createElement('a');
+            link.href = book.pdfData;
+            link.download = book.fileName || 'book.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function deleteProject(id) {
+            if(confirm('هل أنت متأكد من حذف هذا الكتاب نهائياً؟')) {
+                allProjects = allProjects.filter(p => p.id !== id);
+                localStorage.setItem('livre_projects_v2', JSON.stringify(allProjects));
+                renderMyProjects();
+            }
+        }
+    </script>
+</body>
+</html>
